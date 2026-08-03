@@ -1,4 +1,4 @@
-# 3D Digital Gift Experience 🎁
+# 3D Digital Girlfriend Gift Experience 🎁
 
 🔗 **Live Demo:** [https://first-aug-gift.vercel.app](https://first-aug-gift.vercel.app)
 
