@@ -2002,7 +2002,7 @@ h1, h2 {
 
 /* --- SCREEN 5: Bouquet Result Styles (PC Default) --- */
 #screen-5 {
-    background-image: url('bouquet.png'); 
+    background-image: url('../assets/images/bouquet.png'); 
     background-size: cover; 
     background-position: center;
     position: relative;

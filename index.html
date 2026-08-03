@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Happy Girlfriends Day!</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="css/styles.css">
     <!-- Google Fonts for typography -->
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Outfit:wght@400;600;800&family=Climate+Crisis&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
     <!-- Three.js for 3D Tunnel -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="tunnel.js" defer></script>
+    <script src="js/tunnel.js" defer></script>
     
     <!-- StringTune for Kinetic Text -->
     <script src="https://unpkg.com/@fiddle-digital/string-tune@1.2.1/dist/index.js"></script>
@@ -90,7 +90,7 @@
                                 <div class="word"><span class="letter">D</span><span class="letter">A</span><span class="letter">Y</span></div>
                             </h1>
                             <div class="heart-cloud-container" id="heart-cloud">
-                                <img src="Model%20img/model-png.png" alt="Beautiful Girl" class="hero-img">
+                                <img src="assets/images/model/model-png.png" alt="Beautiful Girl" class="hero-img">
                             </div>
                         </div>
                     </div>
@@ -205,13 +205,13 @@
                     <div class="polaroid-wrap float-up-down" style="animation-delay: 0s;">
                         <div class="polaroid" style="transform: rotate(-8deg);">
                             <div class="tape"></div>
-                            <img src="Model%20img/img1.jpg" alt="Photo 1" class="polaroid-img">
+                            <img src="assets/images/model/img1.jpg" alt="Photo 1" class="polaroid-img">
                         </div>
                     </div>
                     <div class="polaroid-wrap float-up-down" style="animation-delay: 1.5s;">
                         <div class="polaroid" style="transform: rotate(-14deg);">
                             <div class="tape"></div>
-                            <img src="Model%20img/img2.jpg" alt="Photo 3" class="polaroid-img">
+                            <img src="assets/images/model/img2.jpg" alt="Photo 3" class="polaroid-img">
                         </div>
                     </div>
                 </div>
@@ -236,13 +236,13 @@
                     <div class="polaroid-wrap float-up-down" style="animation-delay: 0.8s;">
                         <div class="polaroid" style="transform: rotate(12deg);">
                             <div class="tape"></div>
-                            <img src="Model%20img/img3.jpg" alt="Photo 2" class="polaroid-img">
+                            <img src="assets/images/model/img3.jpg" alt="Photo 2" class="polaroid-img">
                         </div>
                     </div>
                     <div class="polaroid-wrap float-up-down" style="animation-delay: 2s;">
                         <div class="polaroid" style="transform: rotate(6deg);">
                             <div class="tape"></div>
-                            <img src="Model%20img/img4.jpg" alt="Photo 4" class="polaroid-img">
+                            <img src="assets/images/model/img4.jpg" alt="Photo 4" class="polaroid-img">
                         </div>
                     </div>
                 </div>
@@ -369,7 +369,7 @@
             <!-- Center portrait - THE hero image -->
             <div class="finale-portrait-wrap">
                 <div class="finale-portrait-glow"></div>
-                <img src="Model%20img/img5.jpg"
+                <img src="assets/images/model/img5.jpg"
                      alt="My person" class="finale-portrait" id="finale-portrait">
                 <div class="finale-portrait-ring finale-ring-1"></div>
                 <div class="finale-portrait-ring finale-ring-2"></div>
@@ -415,7 +415,7 @@
             <!-- HTML5 Audio Player -->
             <audio id="finale-audio" loop>
                 <!-- We will tell the user to put song.mp3 in the folder -->
-                <source src="song.mp3" type="audio/mpeg">
+                <source src="assets/audio/song.mp3" type="audio/mpeg">
             </audio>
 
         </section>
@@ -435,6 +435,6 @@
         stringTune.use(StringTune.StringProgress);
         stringTune.start(0);
     </script>
-    <script src="script.js" defer></script>
+    <script src="js/script.js" defer></script>
 </body>
 </html>

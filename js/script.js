@@ -60,12 +60,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // Randomize polaroid images in the letter screen
     const polaroidImages = document.querySelectorAll('.polaroid-img');
     const allImgs = [
-        'Model%20img/img1.jpg', 
-        'Model%20img/img2.jpg', 
-        'Model%20img/img3.jpg', 
-        'Model%20img/img4.jpg', 
-        'Model%20img/img5.jpg', 
-        'Model%20img/img6.jpg'
+        '../assets/images/model/img1.jpg', 
+        '../assets/images/model/img2.jpg', 
+        '../assets/images/model/img3.jpg', 
+        '../assets/images/model/img4.jpg', 
+        '../assets/images/model/img5.jpg', 
+        '../assets/images/model/img6.jpg'
     ];
     let shuffledImgs = [...allImgs];
     for (let i = shuffledImgs.length - 1; i > 0; i--) {
@@ -519,13 +519,13 @@ document.addEventListener('DOMContentLoaded', () => {
             
             const key = [...selectedFlowers].sort().join("_");
             const bouquets = {
-                "rose": "rosebouquet.png",
-                "lilly": "lillybouquet.png",
-                "sunflower": "sunflowerbouquet.png",
-                "lilly_rose": "rose_lilly.png",
-                "rose_sunflower": "rose_sunflower.png",
-                "lilly_sunflower": "lilly_sunflower.png",
-                "lilly_rose_sunflower": "rose_lilly_sunflower.png"
+                "rose": "../assets/images/rosebouquet.png",
+                "lilly": "../assets/images/lillybouquet.png",
+                "sunflower": "../assets/images/sunflowerbouquet.png",
+                "lilly_rose": "../assets/images/rose_lilly.png",
+                "rose_sunflower": "../assets/images/rose_sunflower.png",
+                "lilly_sunflower": "../assets/images/lilly_sunflower.png",
+                "lilly_rose_sunflower": "../assets/images/rose_lilly_sunflower.png"
             };
             
             bouquetResult.src = bouquets[key];
@@ -593,12 +593,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const portrait = document.getElementById('finale-portrait');
         if (portrait) {
             const images = [
-                'Model%20img/img1.jpg', 
-                'Model%20img/img2.jpg', 
-                'Model%20img/img3.jpg', 
-                'Model%20img/img4.jpg', 
-                'Model%20img/img5.jpg', 
-                'Model%20img/img6.jpg'
+                '../assets/images/model/img1.jpg', 
+                '../assets/images/model/img2.jpg', 
+                '../assets/images/model/img3.jpg', 
+                '../assets/images/model/img4.jpg', 
+                '../assets/images/model/img5.jpg', 
+                '../assets/images/model/img6.jpg'
             ];
             
             // Shuffle images array

@@ -11,12 +11,12 @@ const TUNNEL_DEFAULTS = {
     boost: 250,
     fade: 100,
     images: [
-        'Model img/img1.jpg', 
-        'Model img/img2.jpg', 
-        'Model img/img3.jpg', 
-        'Model img/img4.jpg', 
-        'Model img/img5.jpg', 
-        'Model img/img6.jpg'
+        '../assets/images/model/img1.jpg', 
+        '../assets/images/model/img2.jpg', 
+        '../assets/images/model/img3.jpg', 
+        '../assets/images/model/img4.jpg', 
+        '../assets/images/model/img5.jpg', 
+        '../assets/images/model/img6.jpg'
     ], // Using her portrait! We can add more here if uploaded.
     labelText: "Hold to Start 💖"
 };
