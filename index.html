@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Girlfriends Day!</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Fonts for typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Outfit:wght@400;600;800&family=Climate+Crisis&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Three.js for 3D Tunnel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="tunnel.js" defer></script>
+    
+    <!-- StringTune for Kinetic Text -->
+    <script src="https://unpkg.com/@fiddle-digital/string-tune@1.2.1/dist/index.js"></script>
+</head>
+<body>
+
+    <!-- Canvas for Confetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Native scroll container to drive animations (StringTune wrapper) -->
+    <div class="-w" id="scroll-container">
+        <!-- Spacer to allow some scroll before text starts -->
+        <div class="start"></div>
+        <div class="row row-1" string="progress" string-enter-vp="top" string-exit-vp="top">
+            <div><span string="split" string-split="char|fit">YOU ARE</span></div>
+        </div>
+        <div class="row row-2" string="progress" string-enter-vp="top" string-exit-vp="top">
+            <div><span string="split" string-split="char|fit">MY</span></div>
+        </div>
+        <div class="row row-3" string="progress" string-enter-vp="top" string-exit-vp="top">
+            <div><span string="split" string-split="char|fit">EVERYTHING</span></div>
+        </div>
+        <div class="row row-4" string="progress" string-enter-vp="top" string-exit-vp="top">
+            <div><span string="split" string-split="char|fit">FOREVER</span></div>
+        </div>
+        <!-- Spacer at the end to allow the finale to show -->
+        <div class="end"></div>
+    </div>
+        <!-- Main Container (Fixed during scroll) -->
+        <main id="app-container">
+            
+            <!-- Screen 0: 3D Gallery Tunnel Loading -->
+            <section id="screen-0" class="screen active"></section>
+
+            <!-- Screen 1: Hero Animation -->
+            <section id="screen-1" class="screen">
+                <div class="true-parallax-container" id="parallax-container">
+                    
+                    <!-- BG gradient and atmosphere -->
+                    <div class="parallax-layer layer-bg" data-speed="0">
+                        <div class="sky-gradient"></div>
+                        <div class="marquee-bg">
+                            <div class="marquee-band tilt-left">
+                                <div class="marquee-text">
+                                    <span>YOU ARE MY EVERYTHING • HAPPY GIRLFRIEND'S DAY • </span>
+                                    <span>YOU ARE MY EVERYTHING • HAPPY GIRLFRIEND'S DAY • </span>
+                                </div>
+                            </div>
+                            <div class="marquee-band tilt-right">
+                                <div class="marquee-text">
+                                    <span>THE MOST BEAUTIFUL GIRL • MY SOULMATE • </span>
+                                    <span>THE MOST BEAUTIFUL GIRL • MY SOULMATE • </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="atmosphere">
+                            <span class="bg-sparkle">✨</span>
+                            <span class="bg-sparkle" style="left: 20%; top: 30%;">✨</span>
+                            <span class="bg-sparkle" style="left: 80%; top: 40%;">✨</span>
+                            <span class="bg-sparkle" style="left: 40%; top: 80%;">✨</span>
+                            <span class="bg-sparkle" style="left: 10%; top: 70%;">✨</span>
+                            <span class="bg-heart">💕</span>
+                            <span class="bg-heart" style="left: 15%; top: 15%;">💖</span>
+                            <span class="bg-heart" style="left: 85%; top: 65%;">💕</span>
+                            <span class="bg-heart" style="left: 25%; top: 85%;">💖</span>
+                            <span class="bg-heart" style="left: 75%; top: 25%;">💕</span>
+                            <div class="bg-cloud bg-cloud-1">☁️</div>
+                            <div class="bg-cloud bg-cloud-2">☁️</div>
+                        </div>
+                    </div>
+
+                    <!-- ☁️ HEART CLOUD + PORTRAIT — Cinematic entry -->
+                    <div class="parallax-layer layer-hero" id="hero-layer" data-speed="0.2">
+                        <div class="hero-zone">
+                            <h1 class="sticker-text animated-title" id="finale-title" style="margin-bottom: 20px;">
+                                <div class="word"><span class="letter">H</span><span class="letter">A</span><span class="letter">P</span><span class="letter">P</span><span class="letter">Y</span></div>
+                                <div class="word"><span class="letter">G</span><span class="letter">I</span><span class="letter">R</span><span class="letter">L</span><span class="letter">F</span><span class="letter">R</span><span class="letter">I</span><span class="letter">E</span><span class="letter">N</span><span class="letter">D</span><span class="letter">'</span><span class="letter">S</span></div>
+                                <div class="word"><span class="letter">D</span><span class="letter">A</span><span class="letter">Y</span></div>
+                            </h1>
+                            <div class="heart-cloud-container" id="heart-cloud">
+                                <img src="Model%20img/model-png.png" alt="Beautiful Girl" class="hero-img">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 📜 INITIAL TITLE & SCROLL INDICATOR -->
+                    <div class="parallax-layer layer-scroll" id="scroll-prompt" data-speed="0.3">
+                        <div class="ui-content-wrapper">
+                            <div class="scroll-prompt-content">
+                                <p>SCROLL TO ENTER HER WORLD</p>
+                                <div class="arrow">↓</div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- 🎉 FINALE CELEBRATION -->
+                    <div class="parallax-layer layer-finale" id="finale-layer" data-speed="0">
+                        <div class="finale-container">
+                            <button id="btn-next-1" class="story-btn" style="background:none; border:none; padding:0; cursor:pointer;">
+                                <div class="gift-shake" style="display:flex; flex-direction:column; align-items:center;">
+                                    <span style="font-size: 8rem; filter: drop-shadow(0 0 20px rgba(255, 77, 109, 0.6));">🎁</span>
+                                    <p style="font-size: 2rem; font-weight: bold; color: #ff4d6d; margin-top: 10px; text-shadow: 0 2px 10px rgba(255,255,255,0.9); font-family: 'Outfit', sans-serif;">Open me</p>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+
+
+        <!-- Screen 2: Please Accept -->
+        <section class="screen hidden" id="screen-2">
+            <div class="accept-container">
+                <h1 class="sticker-text accept-text">PLEASE ACCEPT<br>THE GIFT</h1>
+                
+                <div class="cute-character" id="pleading-face">
+                    🥺
+                </div>
+
+                <div class="decision-buttons">
+                    <button class="cute-btn dark-red-btn" id="btn-yes">YES</button>
+                    <button class="cute-btn dark-red-btn" id="btn-no">NO</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Screen 3: Gift Selection -->
+        <section class="screen hidden" id="screen-3">
+            <!-- Background Decorations for Screen 3 -->
+            <span class="emoji float-up" style="top: 15%; left: 12%; font-size: 3rem; opacity: 0.7;">✨</span>
+            <span class="emoji float-up" style="bottom: 15%; right: 12%; font-size: 4rem; animation-delay: 0.5s; opacity: 0.6;">💖</span>
+            <span class="emoji float-up" style="top: 25%; right: 18%; font-size: 2.5rem; animation-delay: 1s; opacity: 0.7;">🎀</span>
+            <span class="emoji float-up" style="bottom: 25%; left: 18%; font-size: 3.5rem; animation-delay: 1.5s; opacity: 0.6;">🌸</span>
+            <span class="emoji float-up" style="top: 50%; left: 5%; font-size: 2rem; animation-delay: 2s; opacity: 0.5;">🦋</span>
+            <span class="emoji float-up" style="top: 60%; right: 5%; font-size: 2.5rem; animation-delay: 0.8s; opacity: 0.5;">💫</span>
+
+            <div class="accept-container">
+                <h1 class="sticker-text" style="font-size: 4rem; margin-bottom: 50px;">CHOOSE A GIFT!</h1>
+                <div class="gift-options">
+                    <div class="gift-item float-up" style="animation-delay: 0s;" data-gift="letter">
+                        <span class="emoji mega">💌</span>
+                        <span class="hover-text">A Love Letter!</span>
+                    </div>
+                    <div class="gift-item float-up" style="animation-delay: 0.2s;" data-gift="flowers">
+                        <span class="emoji mega">💐</span>
+                        <span class="hover-text">Beautiful Flowers!</span>
+                    </div>
+                    <div class="gift-item float-up" style="animation-delay: 0.4s;" data-gift="chocolate">
+                        <span class="emoji mega">🎁</span>
+                        <span class="hover-text">A Surprise Box!</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Screen: Love Letter (💌) -->
+        <section class="screen hidden" id="screen-letter">
+            <button class="cute-btn outline-btn" id="btn-back-envelope" style="position: absolute; top: 20px; left: 20px; z-index: 20; background: white;">&larr; Back</button>
+            <div class="decorations">
+                <span class="emoji float-up" style="left: 10%; top: 20%; font-size: 2rem; animation-duration: 4s;">💖</span>
+                <span class="emoji float-up" style="left: 80%; top: 10%; font-size: 3rem; animation-delay: 1.2s; animation-duration: 5s;">✨</span>
+                <span class="emoji float-up" style="left: 15%; bottom: 15%; font-size: 4rem; animation-delay: 2.1s;">💌</span>
+                <span class="emoji float-up" style="right: 15%; bottom: 20%; font-size: 2.5rem; animation-delay: 0.8s;">💕</span>
+            </div>
+            
+            <div class="envelope-container" id="envelope-container">
+                <div class="envelope">
+                    <div class="envelope-flap" id="envelope-flap"></div>
+                    <div class="envelope-body"></div>
+                    <div class="envelope-text">
+                        <h3>Envelope Of Love</h3>
+                        <p>Dear Trisha</p>
+                    </div>
+                    <div class="envelope-seal" id="envelope-seal">
+                        <div class="heart-shape">
+                            <span class="heart-text">Open</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Screen: Read Letter (Scrapbook) -->
+        <section class="screen hidden" id="screen-read-letter">
+            <button class="cute-btn outline-btn" id="btn-back-letter" style="position: absolute; top: 20px; left: 20px; z-index: 20; background: white;">&larr; Back</button>
+            
+            <div class="scrapbook-3col">
+                <!-- Left Column: 2 Polaroids -->
+                <div class="scrap-col scrap-col-left">
+                    <div class="polaroid-wrap float-up-down" style="animation-delay: 0s;">
+                        <div class="polaroid" style="transform: rotate(-8deg);">
+                            <div class="tape"></div>
+                            <img src="Model%20img/img1.jpg" alt="Photo 1" class="polaroid-img">
+                        </div>
+                    </div>
+                    <div class="polaroid-wrap float-up-down" style="animation-delay: 1.5s;">
+                        <div class="polaroid" style="transform: rotate(-14deg);">
+                            <div class="tape"></div>
+                            <img src="Model%20img/img2.jpg" alt="Photo 3" class="polaroid-img">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Center Column: Letter -->
+                <div class="scrap-col scrap-col-center">
+                    <div class="letter-paper stamp-border">
+                        <div class="paper-clip">📎</div>
+                        <div class="letter-content">
+                            <h2>My Love,</h2>
+                            <h3>Happy Girlfriend's Day, my beautiful girl. ❤️</h3>
+                            <p>I just wanted to remind you how much I love you. You make my life brighter, my heart happier, and every day so much more special. Thank you for being the amazing, kind, and wonderful person you are.</p>
+                            <p>No matter what happens, I'll always choose you, care for you, and love you with all my heart. You're my favourite person, my biggest smile, and my greatest blessing.</p>
+                            <p>I love you more than words can ever say.</p>
+                            <p class="signature">Forever yours, ❤️</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: 2 Polaroids -->
+                <div class="scrap-col scrap-col-right">
+                    <div class="polaroid-wrap float-up-down" style="animation-delay: 0.8s;">
+                        <div class="polaroid" style="transform: rotate(12deg);">
+                            <div class="tape"></div>
+                            <img src="Model%20img/img3.jpg" alt="Photo 2" class="polaroid-img">
+                        </div>
+                    </div>
+                    <div class="polaroid-wrap float-up-down" style="animation-delay: 2s;">
+                        <div class="polaroid" style="transform: rotate(6deg);">
+                            <div class="tape"></div>
+                            <img src="Model%20img/img4.jpg" alt="Photo 4" class="polaroid-img">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="cute-btn primary-btn float-up" id="btn-next-letter" style="position: fixed; bottom: 30px; right: 30px; z-index: 20;">Next ➡️</button>
+        </section>
+
+        <!-- Screen 4: Bouquet Builder (💐) -->
+        <section id="screen-4" class="screen hidden">
+            <button class="cute-btn outline-btn" id="btn-back-bouquet" style="position: absolute; top: 20px; left: 20px; z-index: 20; background: white;">&larr; Back</button>
+            
+            <!-- Background Decorations for Screen 4 -->
+            <span class="emoji float-up" style="top: 10%; left: 15%; font-size: 3rem; opacity: 0.6;">🦋</span>
+            <span class="emoji float-up" style="bottom: 20%; right: 10%; font-size: 4rem; animation-delay: 0.5s; opacity: 0.7;">✨</span>
+            <span class="emoji float-up" style="top: 30%; right: 15%; font-size: 2.5rem; animation-delay: 1.2s; opacity: 0.5;">🌸</span>
+            <span class="emoji float-up" style="bottom: 15%; left: 20%; font-size: 3.5rem; animation-delay: 1.8s; opacity: 0.6;">💖</span>
+            <span class="emoji float-up" style="top: 60%; left: 8%; font-size: 2rem; animation-delay: 0.8s; opacity: 0.5;">🌷</span>
+
+            <div class="accept-container">
+                <h1 class="sticker-text" style="font-size: 3.5rem; margin-bottom: 50px;">BUILD A BOUQUET!</h1>
+                <div class="flower-options">
+                    <div class="flower-item float-up" style="animation-delay: 0s;" data-flower="rose">
+                        <span class="emoji mega">🌹</span>
+                        <span class="hover-text">Red Roses!</span>
+                    </div>
+                    <div class="flower-item float-up" style="animation-delay: 0.2s;" data-flower="lilly">
+                        <span class="emoji mega">🌷</span>
+                        <span class="hover-text">Sweet Tulips!</span>
+                    </div>
+                    <div class="flower-item float-up" style="animation-delay: 0.4s;" data-flower="sunflower">
+                        <span class="emoji mega">🌻</span>
+                        <span class="hover-text">Bright Sunflowers!</span>
+                    </div>
+                </div>
+                <button class="cute-btn primary-btn mt-2 float-up" id="btn-build-bouquet" style="animation-delay: 0.6s; margin-top: 70px;">
+                    Build Bouquet 💐
+                </button>
+            </div>
+        </section>
+
+        <!-- Screen: Spin The Wheel (🎁) -->
+        <section class="screen hidden" id="screen-wheel">
+            <button class="cute-btn outline-btn" id="btn-back-wheel" style="position: absolute; top: 20px; left: 20px; z-index: 20; background: white;">&larr; Back</button>
+            <div class="accept-container">
+                <h1 class="sticker-text" style="font-size: 3.5rem; margin-bottom: 20px;">SPIN THE WHEEL!</h1>
+                <div class="wheel-container">
+                    <div class="wheel-pointer">▼</div>
+                    <div class="wheel" id="spin-wheel">
+                        <div class="wheel-labels">
+                            <span class="wheel-label label-1">Unlimited Kisses 💋</span>
+                            <span class="wheel-label label-2">Date Night 🍝</span>
+                            <span class="wheel-label label-3">Shopping Spree 🛍️</span>
+                            <span class="wheel-label label-4">Endless Cuddles 🧸</span>
+                            <span class="wheel-label label-5">Spa & Massage 💆‍♀️</span>
+                            <span class="wheel-label label-6">Wish Granted ✨</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="cute-btn dark-red-btn float-up" id="btn-spin" style="margin-top: 30px; animation-delay: 0.5s;">SPIN!</button>
+                <div id="wheel-result" class="hidden" style="margin-top: 20px; font-family: 'Outfit', sans-serif; font-size: 2.2rem; font-weight: 800; color: #ff4d6d; text-shadow: 2px 2px 0 rgba(0,0,0,0.1); transition: opacity 0.5s;">
+                </div>
+                    <button class="cute-btn primary-btn hidden float-up" id="btn-next-wheel" style="position: fixed; bottom: 30px; right: 30px; z-index: 20; animation-delay: 0.2s;">Lastly ➡️</button>
+            </div>
+        </section>
+
+        <!-- Screen 5: Flower Finale -->
+        <section id="screen-5" class="screen hidden">
+            <!-- Background layer -->
+            <div class="bouquet-bg"></div>
+
+            <!-- Floating petals decoration -->
+            <div class="bouquet-petals">
+                <span class="petal">🌸</span>
+                <span class="petal">🌹</span>
+                <span class="petal">🌺</span>
+                <span class="petal">✨</span>
+                <span class="petal">🌸</span>
+                <span class="petal">💐</span>
+                <span class="petal">🌹</span>
+                <span class="petal">🌺</span>
+            </div>
+
+            <!-- Back button -->
+            <button class="cute-btn outline-btn" id="btn-back-collage1">← Back</button>
+
+            <!-- Main content -->
+            <div class="bouquet-content">
+                <!-- Top label -->
+                <div class="bouquet-label-top">
+                    <span class="bouquet-label-line"></span>
+                    <span class="bouquet-label-text">🌹 For You 🌹</span>
+                    <span class="bouquet-label-line"></span>
+                </div>
+
+                <!-- Bouquet image -->
+                <div class="bouquet-img-wrap">
+                    <img id="bouquetResult" src="" alt="Your Bouquet" class="float-up">
+                </div>
+
+                <!-- Bottom romantic tag -->
+                <div class="bouquet-tag">
+                    <p class="bouquet-tag-line1">A little something picked just for you 💌</p>
+                    <p class="bouquet-tag-line2">because you deserve all the flowers in the world 🌺</p>
+                </div>
+            </div>
+
+            <!-- Next button -->
+            <button class="cute-btn primary-btn" id="btn-next-collage">Next ➡️</button>
+        </section>
+
+
+        <!-- Screen 6: Grand Finale -->
+        <section id="screen-6" class="screen hidden finale-screen" style="overflow: hidden;">
+
+            <!-- Deep Cinematic Background -->
+            <div class="finale-bg">
+                <div class="finale-bg-image"></div>
+                <div class="finale-bg-overlay"></div>
+                <!-- Floating bokeh particles -->
+                <div class="bokeh-container" id="bokeh-container"></div>
+            </div>
+
+            <!-- Center portrait - THE hero image -->
+            <div class="finale-portrait-wrap">
+                <div class="finale-portrait-glow"></div>
+                <img src="Model%20img/img5.jpg"
+                     alt="My person" class="finale-portrait" id="finale-portrait">
+                <div class="finale-portrait-ring finale-ring-1"></div>
+                <div class="finale-portrait-ring finale-ring-2"></div>
+                <div class="finale-portrait-ring finale-ring-3"></div>
+            </div>
+
+            <!-- Top quote -->
+            <div class="finale-quote-top">
+                <span class="finale-quote-text">You are my favourite notification 🔔</span>
+            </div>
+
+            <!-- Main title block -->
+            <div class="finale-title-block">
+                <p class="finale-subtitle">always & forever</p>
+                <h1 class="finale-headline">Happy<br>Girlfriend's Day<span class="finale-heart">💗</span></h1>
+                <p class="finale-tagline">"And suddenly, all the love songs were about you."</p>
+            </div>
+
+            <!-- Bottom music bar -->
+            <div class="finale-music-bar">
+                <div class="finale-music-left">
+                    <div class="finale-vinyl" id="finale-record">
+                        <div class="finale-vinyl-inner"></div>
+                    </div>
+                    <div class="finale-track-info">
+                        <span class="finale-song">I Think They Call This Love</span>
+                        <span class="finale-artist">Elliot James Reay</span>
+                    </div>
+                </div>
+                <div class="finale-music-right">
+                    <div class="finale-play-btn" id="btn-play-music">
+                        <span id="play-icon">▶</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Floating hearts -->
+            <div class="finale-hearts" id="finale-hearts"></div>
+
+            <!-- Replay -->
+            <button class="finale-replay-btn" id="btn-restart">✦ Play Again ✦</button>
+
+            <!-- HTML5 Audio Player -->
+            <audio id="finale-audio" loop>
+                <!-- We will tell the user to put song.mp3 in the folder -->
+                <source src="song.mp3" type="audio/mpeg">
+            </audio>
+
+        </section>
+
+    </main>
+    </div>
+
+    <!-- JS Confetti Library for easy confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Motion One for Apple/Pixar style spring physics and scroll animations -->
+    <script src="https://cdn.jsdelivr.net/npm/motion@11.11.13/dist/motion.js"></script>
+    <script>
+        // Initialize StringTune for the Kinetic Text
+        const stringTune = StringTune.StringTune.getInstance();
+        window.StringTuneContext = stringTune;
+        stringTune.use(StringTune.StringSplit);
+        stringTune.use(StringTune.StringProgress);
+        stringTune.start(0);
+    </script>
+    <script src="script.js" defer></script>
+</body>
+</html>
