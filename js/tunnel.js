@@ -1,382 +1,285 @@
-// tunnel.js
-// Vanilla JS implementation of the 3D Gallery Tunnel
+// Opening screen: a 3D gallery tunnel. Holding anywhere for three seconds
+// speeds through it and hands over to the rest of the site.
 
-const TUNNEL_DEFAULTS = {
-    background: "#12050e", // Deep romantic dark purple/black
-    lineColor: "#ff8fb0", // Soft pink lines
-    lineOpacity: 40,
-    colors: ["#ff3366", "#ff7da3", "#e61c5d", "#cc0044", "#ffb3c6"],
-    grid: 4,
-    speed: 80,
-    boost: 250,
-    fade: 100,
-    images: [
-        '../assets/images/model/img1.jpg', 
-        '../assets/images/model/img2.jpg', 
-        '../assets/images/model/img3.jpg', 
-        '../assets/images/model/img4.jpg', 
-        '../assets/images/model/img5.jpg', 
-        '../assets/images/model/img6.jpg'
-    ], // Using her portrait! We can add more here if uploaded.
-    labelText: "Hold to Start 💖"
+const TUNNEL = {
+    background: '#12050e',
+    lineColor: '#ff8fb0',
+    lineOpacity: 0.4,
+    tileColor: '#ff3366',
+    tilesPerSide: 4,
+    width: 2,
+    height: 1.8,
+    segmentDepth: 1,
+    segments: 15,
+    speed: 2.4,        // units per second
+    boostSpeed: 75,
+    holdMs: 3000,
+    autoStartMs: 15000,
+    retryAutoStartMs: 10000
 };
 
-const TUNNEL_WIDTH = 2;
-const TUNNEL_HEIGHT = 1.8;
-const SEGMENT_DEPTH = 1;
-const NUM_SEGMENTS = 15;
-const LINE_RADIUS = 0.003;
-const SCROLL_TO_Z = 0.05;
-const CAMERA_CHASE = 0.1;
-const FADE_IN = 1;
-const FOG_FAR = NUM_SEGMENTS * SEGMENT_DEPTH * 0.95;
-
-let tunnelScene, tunnelCamera, tunnelRenderer, tunnelRaf, tunnelAlive = false;
-
-function initTunnel(containerId, onStartCallback) {
-    const frame = document.getElementById(containerId);
-    if (!frame) return;
-
-    // Create Canvas
+function startTunnel(frame, { photos, labelText, calm }, onDone) {
     const canvas = document.createElement('canvas');
-    canvas.style.display = 'block';
-    canvas.style.width = '100%';
-    canvas.style.height = '100%';
-    frame.appendChild(canvas);
-
-    // Label element
-    const cursorLabel = document.createElement('div');
-    cursorLabel.className = 'tunnel-label';
-    cursorLabel.innerText = TUNNEL_DEFAULTS.labelText;
-    frame.appendChild(cursorLabel);
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(TUNNEL_DEFAULTS.background);
-
-    const fogNear = Math.min(
-        FOG_FAR * (1 - Math.min(100, Math.max(0, TUNNEL_DEFAULTS.fade)) / 100),
-        FOG_FAR - 0.01
-    );
-    scene.fog = new THREE.Fog(new THREE.Color(TUNNEL_DEFAULTS.background), fogNear, FOG_FAR);
-
-    const camera = new THREE.PerspectiveCamera(45, frame.clientWidth / frame.clientHeight, 1, 1000);
-    camera.position.set(0, 0, 0);
-
-    const renderer = new THREE.WebGLRenderer({
-        canvas,
-        antialias: true,
-        alpha: false,
-        powerPreference: "high-performance",
-    });
+    let renderer;
+    try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    } catch {
+        // three.js did not load, or the device has no WebGL.
+        onDone();
+        return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
-    const lineMaterial = new THREE.MeshBasicMaterial({
-        color: new THREE.Color(TUNNEL_DEFAULTS.lineColor),
-        transparent: true,
-        opacity: Math.min(100, Math.max(0, TUNNEL_DEFAULTS.lineOpacity)) / 100,
-    });
+    const label = document.createElement('button');
+    label.type = 'button';
+    label.className = 'tunnel-label';
+    label.textContent = labelText;
+    frame.append(canvas, label);
 
-    const loader = new THREE.TextureLoader();
-    const fading = [];
+    const world = buildTunnel(photos);
+    const listeners = new AbortController();
+    const { signal } = listeners;
 
-    let imageIndex = 0;
-    let colorIndex = 0;
-    let populateIndex = 0;
-    let scrollPos = 0;
-    let last = 0;
-    let pressed = false;
-    tunnelAlive = true;
+    let started = false;
+    let pressedAt = null;
+    let autoStart = setTimeout(start, TUNNEL.autoStartMs);
 
-    const hw = TUNNEL_WIDTH / 2;
-    const hh = TUNNEL_HEIGHT / 2;
-
-    const cols = Math.max(1, Math.round(TUNNEL_DEFAULTS.grid));
-    const rows = Math.max(1, Math.round(TUNNEL_DEFAULTS.grid));
-    const colW = TUNNEL_WIDTH / cols;
-    const rowH = TUNNEL_HEIGHT / rows;
-
-    const geoFloor = new THREE.PlaneGeometry(colW, SEGMENT_DEPTH);
-    const geoWall = new THREE.PlaneGeometry(SEGMENT_DEPTH, rowH);
-
-    const geoTubeZ = new THREE.TubeGeometry(
-        new THREE.LineCurve3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -SEGMENT_DEPTH)),
-        1, LINE_RADIUS, 8
-    );
-    const geoTubeX = new THREE.TubeGeometry(
-        new THREE.LineCurve3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(TUNNEL_WIDTH, 0, 0)),
-        1, LINE_RADIUS, 8
-    );
-    const geoTubeY = new THREE.TubeGeometry(
-        new THREE.LineCurve3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, TUNNEL_HEIGHT, 0)),
-        1, LINE_RADIUS, 8
-    );
-
-    const colorMats = TUNNEL_DEFAULTS.colors.map(
-        (hex) => new THREE.MeshBasicMaterial({ color: new THREE.Color(hex), side: THREE.DoubleSide })
-    );
-
-    const imageMats = TUNNEL_DEFAULTS.images.map((url) => {
-        const mat = new THREE.MeshBasicMaterial({
-            transparent: true,
-            opacity: 0,
-            side: THREE.DoubleSide,
-            color: new THREE.Color(1.5, 1.5, 1.5),
-        });
-        loader.load(url, (tex) => {
-            if (!tunnelAlive) {
-                tex.dispose();
-                return;
-            }
-            tex.minFilter = THREE.LinearFilter;
-            tex.generateMipmaps = false;
-            mat.map = tex;
-            mat.needsUpdate = true;
-            fading.push(mat);
-        });
-        return mat;
-    });
-
-    const tube = (geo, x, y, z = 0) => {
-        const m = new THREE.Mesh(geo, lineMaterial);
-        m.position.set(x, y, z);
-        return m;
-    };
-
-    const SLOTS = [];
-    {
-        const z = -SEGMENT_DEPTH / 2;
-        for (let i = 0; i < cols; i++) {
-            const x = -hw + i * colW + colW / 2;
-            SLOTS.push({ geo: geoFloor, pos: new THREE.Vector3(x, -hh, z), rot: new THREE.Euler(-Math.PI / 2, 0, 0) });
-            SLOTS.push({ geo: geoFloor, pos: new THREE.Vector3(x, hh, z), rot: new THREE.Euler(Math.PI / 2, 0, 0) });
-        }
-        for (let i = 0; i < rows; i++) {
-            const y = -hh + i * rowH + rowH / 2;
-            SLOTS.push({ geo: geoWall, pos: new THREE.Vector3(-hw, y, z), rot: new THREE.Euler(0, Math.PI / 2, 0) });
-            SLOTS.push({ geo: geoWall, pos: new THREE.Vector3(hw, y, z), rot: new THREE.Euler(0, -Math.PI / 2, 0) });
-        }
+    function start() {
+        if (started) return;
+        started = true;
+        clearTimeout(autoStart);
+        label.style.opacity = 0;
+        setTimeout(() => { frame.style.opacity = 0; }, 1500);
+        setTimeout(() => {
+            cleanUp();
+            onDone();
+        }, 2500);
     }
 
-    function populate(group) {
-        const takesSlabs = populateIndex % 2 === 0;
-        populateIndex++;
-        const slabs = group.userData.slabs;
+    function press() {
+        if (started) return;
+        pressedAt = performance.now();
+        clearTimeout(autoStart);
+        label.classList.add('held');
+        updateCountdown();
+    }
 
-        for (const slab of slabs) {
-            if (!takesSlabs || Math.random() > 0.5) {
-                slab.visible = false;
-                continue;
+    function updateCountdown() {
+        const left = TUNNEL.holdMs - (performance.now() - pressedAt);
+        label.textContent = `Keep holding... ${Math.max(1, Math.ceil(left / 1000))}`;
+    }
+
+    function release() {
+        if (started || pressedAt === null) return;
+        pressedAt = null;
+        label.classList.remove('held');
+        label.textContent = labelText;
+        autoStart = setTimeout(start, TUNNEL.retryAutoStartMs);
+    }
+
+    frame.addEventListener('pointerdown', (e) => {
+        if (!e.isPrimary || e.button !== 0) return;
+        frame.setPointerCapture(e.pointerId);
+        press();
+    }, { signal });
+    // Fires after pointerup and pointercancel, and only for the finger that is holding.
+    frame.addEventListener('lostpointercapture', release, { signal });
+    window.addEventListener('blur', release, { signal });
+    // A long press would otherwise open the context menu and cancel the hold.
+    frame.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        start();
+    }, { signal });
+    // The label ignores the pointer, so a click on it comes from assistive technology.
+    label.addEventListener('click', start, { signal });
+
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        frame.style.cursor = 'none';
+        frame.addEventListener('pointermove', (e) => {
+            label.style.left = `${e.clientX}px`;
+            label.style.top = `${e.clientY}px`;
+        }, { signal });
+    }
+
+    function resize() {
+        const width = Math.max(1, frame.clientWidth);
+        const height = Math.max(1, frame.clientHeight);
+        world.camera.aspect = width / height;
+        world.camera.updateProjectionMatrix();
+        renderer.setSize(width, height, false);
+    }
+    window.addEventListener('resize', resize, { signal });
+    resize();
+
+    let raf = requestAnimationFrame(animate);
+    let last = null;
+
+    function animate(now) {
+        raf = requestAnimationFrame(animate);
+        const dt = last === null ? 1 / 60 : Math.min((now - last) / 1000, 0.1);
+        last = now;
+
+        if (pressedAt !== null && !started) {
+            updateCountdown();
+            if (performance.now() - pressedAt >= TUNNEL.holdMs) start();
+        }
+
+        const boosting = (started || pressedAt !== null) && !calm;
+        world.advance(dt, boosting ? TUNNEL.boostSpeed : TUNNEL.speed * (calm ? 0.25 : 1));
+        renderer.render(world.scene, world.camera);
+    }
+
+    function cleanUp() {
+        cancelAnimationFrame(raf);
+        listeners.abort();
+        world.dispose();
+        renderer.dispose();
+        frame.replaceChildren();
+    }
+}
+
+function buildTunnel(photos) {
+    const { width, height, segmentDepth: depth, segments: count, tilesPerSide: tiles } = TUNNEL;
+    const halfW = width / 2;
+    const halfH = height / 2;
+    const tileW = width / tiles;
+    const tileH = height / tiles;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(TUNNEL.background);
+    scene.fog = new THREE.Fog(TUNNEL.background, 0, count * depth * 0.95);
+    const camera = new THREE.PerspectiveCamera(45, 1, 1, 1000);
+
+    const line = (x, y, z) => new THREE.TubeGeometry(
+        new THREE.LineCurve3(new THREE.Vector3(), new THREE.Vector3(x, y, z)), 1, 0.003, 8
+    );
+    const lineX = line(width, 0, 0);
+    const lineY = line(0, height, 0);
+    const lineZ = line(0, 0, -depth);
+    const floorTile = new THREE.PlaneGeometry(tileW, depth);
+    const wallTile = new THREE.PlaneGeometry(depth, tileH);
+
+    const lineMaterial = new THREE.MeshBasicMaterial({
+        color: TUNNEL.lineColor, transparent: true, opacity: TUNNEL.lineOpacity
+    });
+    const plainMaterial = new THREE.MeshBasicMaterial({ color: TUNNEL.tileColor, side: THREE.DoubleSide });
+
+    let disposed = false;
+    const fadingIn = new Set();
+    const loader = new THREE.TextureLoader();
+    const photoMaterials = photos.map((url) => {
+        const material = new THREE.MeshBasicMaterial({
+            // Brighter than white, so photos stay visible through the fog.
+            color: new THREE.Color(1.5, 1.5, 1.5),
+            transparent: true, opacity: 0, side: THREE.DoubleSide
+        });
+        loader.load(url, (texture) => {
+            if (disposed) {
+                texture.dispose();
+                return;
             }
-            slab.visible = true;
-            if (Math.random() > 0.4) {
-                slab.material = colorMats[(5 * colorIndex) % colorMats.length];
-                colorIndex++;
-            } else {
-                slab.material = imageMats[Math.floor(Math.random() * imageMats.length)];
-                imageIndex++;
-            }
+            texture.minFilter = THREE.LinearFilter;
+            texture.generateMipmaps = false;
+            material.map = texture;
+            material.needsUpdate = true;
+            fadingIn.add(material);
+        });
+        return material;
+    });
+
+    // Every other segment stays empty so the tunnel doesn't feel crowded.
+    let decorated = 0;
+    function decorate(segment) {
+        const empty = decorated++ % 2 === 1;
+        for (const tile of segment.userData.tiles) {
+            tile.visible = !empty && Math.random() < 0.5;
+            if (!tile.visible) continue;
+            const usePhoto = photoMaterials.length > 0 && Math.random() < 0.4;
+            tile.material = usePhoto
+                ? photoMaterials[Math.floor(Math.random() * photoMaterials.length)]
+                : plainMaterial;
         }
     }
 
     function createSegment(z) {
-        const group = new THREE.Group();
-        group.position.z = z;
+        const segment = new THREE.Group();
+        segment.position.z = z;
+        segment.userData.tiles = [];
 
-        for (let i = 0; i <= cols; i++) {
-            const x = -hw + i * colW;
-            group.add(tube(geoTubeZ, x, -hh));
-            group.add(tube(geoTubeZ, x, hh));
-        }
-        for (let i = 1; i < rows; i++) {
-            const y = -hh + i * rowH;
-            group.add(tube(geoTubeZ, -hw, y));
-            group.add(tube(geoTubeZ, hw, y));
-        }
-        group.add(tube(geoTubeX, -hw, -hh));
-        group.add(tube(geoTubeX, -hw, hh));
-        group.add(tube(geoTubeY, -hw, -hh));
-        group.add(tube(geoTubeY, hw, -hh));
+        const addLine = (geometry, x, y) => {
+            const mesh = new THREE.Mesh(geometry, lineMaterial);
+            mesh.position.set(x, y, 0);
+            segment.add(mesh);
+        };
+        const addTile = (geometry, x, y, rotX, rotY) => {
+            const mesh = new THREE.Mesh(geometry, plainMaterial);
+            mesh.position.set(x, y, -depth / 2);
+            mesh.rotation.set(rotX, rotY, 0);
+            segment.add(mesh);
+            segment.userData.tiles.push(mesh);
+        };
 
-        const slabs = SLOTS.map((slot) => {
-            const m = new THREE.Mesh(slot.geo, colorMats[0]);
-            m.position.copy(slot.pos);
-            m.rotation.copy(slot.rot);
-            m.visible = false;
-            group.add(m);
-            return m;
-        });
-        group.userData.slabs = slabs;
-        populate(group);
-        return group;
+        for (let i = 0; i <= tiles; i++) {
+            addLine(lineZ, -halfW + i * tileW, -halfH);
+            addLine(lineZ, -halfW + i * tileW, halfH);
+        }
+        for (let i = 1; i < tiles; i++) {
+            addLine(lineZ, -halfW, -halfH + i * tileH);
+            addLine(lineZ, halfW, -halfH + i * tileH);
+        }
+        addLine(lineX, -halfW, -halfH);
+        addLine(lineX, -halfW, halfH);
+        addLine(lineY, -halfW, -halfH);
+        addLine(lineY, halfW, -halfH);
+
+        for (let i = 0; i < tiles; i++) {
+            const x = -halfW + (i + 0.5) * tileW;
+            const y = -halfH + (i + 0.5) * tileH;
+            addTile(floorTile, x, -halfH, -Math.PI / 2, 0);
+            addTile(floorTile, x, halfH, Math.PI / 2, 0);
+            addTile(wallTile, -halfW, y, 0, Math.PI / 2);
+            addTile(wallTile, halfW, y, 0, -Math.PI / 2);
+        }
+
+        decorate(segment);
+        scene.add(segment);
+        return segment;
     }
 
-    const segments = [];
-    for (let i = 0; i < NUM_SEGMENTS; i++) {
-        const g = createSegment(-i * SEGMENT_DEPTH);
-        scene.add(g);
-        segments.push(g);
-    }
+    const segments = Array.from({ length: count }, (_, i) => createSegment(-i * depth));
+    let target = 0;
 
-    const resize = () => {
-        const w = Math.max(1, frame.clientWidth);
-        const h = Math.max(1, frame.clientHeight);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h, false);
-    };
-    window.addEventListener('resize', resize);
-    resize();
+    return {
+        scene,
+        camera,
 
-    const speedVal = Math.max(0, TUNNEL_DEFAULTS.speed) / 100;
-    const boostVal = Math.max(0, TUNNEL_DEFAULTS.boost) / 10;
+        advance(dt, speed) {
+            target -= speed * dt;
+            // The camera closes 10% of the gap every 1/60 s, whatever the refresh rate.
+            camera.position.z += (target - camera.position.z) * (1 - Math.pow(0.9, dt * 60));
 
-    const animate = (now) => {
-        if (!tunnelAlive) return;
-        tunnelRaf = requestAnimationFrame(animate);
-        const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 1 / 60;
-        last = now;
+            for (const segment of segments) {
+                while (segment.position.z > camera.position.z + depth) {
+                    segment.position.z -= count * depth;
+                    decorate(segment);
+                }
+            }
+            for (const material of fadingIn) {
+                material.opacity = Math.min(1, material.opacity + dt);
+                if (material.opacity === 1) fadingIn.delete(material);
+            }
+        },
 
-        scrollPos += pressed ? boostVal : speedVal;
-        const want = -SCROLL_TO_Z * scrollPos;
-        camera.position.z += CAMERA_CHASE * (want - camera.position.z);
-
-        const span = NUM_SEGMENTS * SEGMENT_DEPTH;
-        const z = camera.position.z;
-        for (const seg of segments) {
-            if (seg.position.z > z + SEGMENT_DEPTH) {
-                let min = 0;
-                for (const s of segments) min = Math.min(min, s.position.z);
-                seg.position.z = min - SEGMENT_DEPTH;
-                populate(seg);
-            } else if (seg.position.z < z - span - SEGMENT_DEPTH) {
-                let max = -999999;
-                for (const s of segments) max = Math.max(max, s.position.z);
-                seg.position.z = max + SEGMENT_DEPTH;
-                populate(seg);
+        dispose() {
+            disposed = true;
+            for (const geometry of [lineX, lineY, lineZ, floorTile, wallTile]) geometry.dispose();
+            for (const material of [lineMaterial, plainMaterial, ...photoMaterials]) {
+                if (material.map) material.map.dispose();
+                material.dispose();
             }
         }
-
-        for (let i = fading.length - 1; i >= 0; i--) {
-            const m = fading[i];
-            m.opacity = Math.min(1, m.opacity + dt / FADE_IN);
-            if (m.opacity >= 1) fading.splice(i, 1);
-        }
-
-        renderer.render(scene, camera);
-    };
-    tunnelRaf = requestAnimationFrame(animate);
-
-    // Interactions
-    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (canHover) {
-        frame.style.cursor = 'none';
-    }
-
-    const onMove = (e) => {
-        if (!canHover) return;
-        const rect = frame.getBoundingClientRect();
-        cursorLabel.style.left = `${e.clientX - rect.left}px`;
-        cursorLabel.style.top = `${e.clientY - rect.top}px`;
-    };
-
-    const onLeave = () => {
-        onUp();
-    };
-    
-    // Timer and Start Logic
-    let isStarted = false;
-    let autoStartTimeout;
-    let holdTimer = null;
-    let holdStartTime = 0;
-    
-    const triggerStart = () => {
-        if (isStarted) return;
-        isStarted = true;
-        pressed = true; // Speed boost effect!
-        cursorLabel.style.opacity = "0";
-        
-        // Wait 1.5s (boost zooming in) then fade out and call callback
-        setTimeout(() => {
-            frame.style.opacity = "0"; // Fade out the tunnel
-            setTimeout(() => {
-                destroyTunnel();
-                if (onStartCallback) onStartCallback();
-            }, 1000); // 1s fade duration
-        }, 1500);
-    };
-
-    const updateLabel = () => {
-        if (!pressed || isStarted) return;
-        const elapsed = Date.now() - holdStartTime;
-        const remaining = Math.max(3 - Math.floor(elapsed / 1000), 1);
-        if (elapsed >= 3000) {
-            cursorLabel.innerText = "Starting... 💖";
-        } else {
-            cursorLabel.innerText = `Keep holding... ${remaining}`;
-        }
-        if (!isStarted && pressed) requestAnimationFrame(updateLabel);
-    };
-
-    const onDown = () => {
-        if (isStarted) return;
-        pressed = true;
-        clearTimeout(autoStartTimeout); // Cancel auto start if they interact
-        holdStartTime = Date.now();
-        cursorLabel.innerText = `Keep holding... 3`;
-        cursorLabel.style.transform = "translate(-50%, -50%) scale(1.1)";
-        updateLabel();
-
-        holdTimer = setTimeout(() => {
-            triggerStart();
-        }, 3000);
-    };
-
-    const onUp = () => {
-        if (!isStarted) {
-            pressed = false;
-            clearTimeout(holdTimer);
-            cursorLabel.innerText = TUNNEL_DEFAULTS.labelText;
-            cursorLabel.style.transform = "translate(-50%, -50%) scale(1)";
-            
-            // Restart auto start just in case they don't press again
-            clearTimeout(autoStartTimeout);
-            autoStartTimeout = setTimeout(() => {
-                if (!isStarted) triggerStart();
-            }, 10000); // Give them 10 more seconds
-        }
-    };
-
-    frame.addEventListener("pointermove", onMove);
-    frame.addEventListener("pointerleave", onLeave);
-    frame.addEventListener("pointerdown", onDown);
-    frame.addEventListener("touchstart", onDown, {passive: true});
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("touchend", onUp, {passive: true});
-    
-    // Auto start after 15 seconds if they don't click
-    autoStartTimeout = setTimeout(() => {
-        if (!isStarted) triggerStart();
-    }, 15000);
-
-    // Expose cleanup
-    window.destroyTunnel = () => {
-        tunnelAlive = false;
-        cancelAnimationFrame(tunnelRaf);
-        window.removeEventListener('resize', resize);
-        
-        geoFloor.dispose();
-        geoWall.dispose();
-        geoTubeZ.dispose();
-        geoTubeX.dispose();
-        geoTubeY.dispose();
-        for (const m of colorMats) m.dispose();
-        for (const m of imageMats) {
-            if (m.map) m.map.dispose();
-            m.dispose();
-        }
-        lineMaterial.dispose();
-        renderer.dispose();
-        
-        frame.innerHTML = ''; // Clear DOM
     };
 }
