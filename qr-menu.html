@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#12050e">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💝</text></svg>">
     <title>Welcome to Our Demo</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
     <style>
@@ -16,7 +18,8 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            height: 100vh;
+            min-height: 100vh;
+            min-height: 100dvh;
             text-align: center;
         }
         h1 {
@@ -45,22 +48,19 @@
             box-shadow: 0 4px 15px rgba(255, 105, 180, 0.4);
             transition: transform 0.2s;
         }
+        .btn:focus-visible {
+            outline: 3px solid #fff;
+            outline-offset: 4px;
+        }
         .btn:active {
             transform: scale(0.95);
-        }
-        .btn-call {
-            background-color: #25D366; /* Phone Green */
-            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
         }
     </style>
 </head>
 <body>
     <h1>Welcome!</h1>
-    <p>Choose an option below to continue.</p>
+    <p>Tap the button below to continue.</p>
     
-    <a href="/" class="btn">✨ View the 3D Demo</a>
-    
-    <!-- We will replace the phone number once you provide it! -->
-    <a href="tel:+910000000000" class="btn btn-call">📞 Call Us Now</a>
+    <a href="./" class="btn">✨ View the 3D Demo</a>
 </body>
 </html>
