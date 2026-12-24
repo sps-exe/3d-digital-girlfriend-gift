@@ -1,3 +1,10 @@
+@font-face { font-family: 'Outfit'; font-weight: 100 800; font-display: swap; src: url('../assets/fonts/outfit.woff2') format('woff2'); }
+@font-face { font-family: 'Climate Crisis'; font-display: swap; src: url('../assets/fonts/climate-crisis.woff2') format('woff2'); }
+@font-face { font-family: 'Kalam'; font-weight: 400; font-display: swap; src: url('../assets/fonts/kalam-400.woff2') format('woff2'); }
+@font-face { font-family: 'Kalam'; font-weight: 700; font-display: swap; src: url('../assets/fonts/kalam-700.woff2') format('woff2'); }
+@font-face { font-family: 'Caveat'; font-weight: 600; font-display: swap; src: url('../assets/fonts/caveat-600.woff2') format('woff2'); }
+@font-face { font-family: 'Caveat'; font-weight: 700; font-display: swap; src: url('../assets/fonts/caveat-700.woff2') format('woff2'); }
+
 :root {
     --bg-color: #fce4ec;
     --text-color: #4a0e1c;
@@ -76,6 +83,14 @@ h1, h2 {
     visibility: hidden;
     transition: opacity 0.5s ease, visibility 0s 0.5s;
     z-index: 10;
+    /* A double tap would otherwise highlight the pictures. */
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.letter-content {
+    user-select: text;
+    -webkit-user-select: text;
 }
 
 .screen.active {
@@ -134,7 +149,7 @@ h1, h2 {
 }
 
 .cute-btn.primary-btn {
-    background: linear-gradient(135deg, #ff4d6d, #ff8fa3);
+    background: linear-gradient(135deg, #c9184a, #d92c58);
     color: white;
     font-size: 1.2rem;
     padding: 1rem 2.5rem;
@@ -769,7 +784,7 @@ h1, h2 {
     opacity: 0;
     transition: opacity 0.3s, transform 0.3s;
     font-weight: 800;
-    color: #ff4d6d;
+    color: #c9184a;
     white-space: nowrap;
     font-size: 1.5rem;
     pointer-events: none;
@@ -780,6 +795,66 @@ h1, h2 {
 :is(.gift-item, .flower-item):is(:hover, :focus-visible) .hover-text {
     opacity: 1;
     transform: translateX(-50%);
+}
+
+/* Fingers cannot hover, so the names are always there. */
+@media (hover: none) {
+    .hover-text {
+        position: static;
+        display: block;
+        width: 7.5rem;
+        margin: 8px auto 0;
+        opacity: 1;
+        transform: none !important;
+        white-space: normal;
+        line-height: 1.15;
+        color: #a4133c;
+        text-shadow: none;
+    }
+}
+
+.tick {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 44px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #c9184a;
+    color: #fff;
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 38px;
+}
+
+#gifts-left {
+    min-height: 1.5em;
+    margin-top: 44px;
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: #a4133c;
+}
+
+#btn-skip {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 50px;
+    pointer-events: auto;
+}
+
+/* White behind the words, so they can be read on the sky and on any photo. */
+.scroll-prompt-content p, #btn-skip {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.92);
+    color: #a4133c;
+    font-weight: 800;
+    text-shadow: none;
+}
+
+.scroll-prompt-content p {
+    padding: 6px 16px;
+    border-radius: 50px;
 }
 
 #btn-build-bouquet {
@@ -1356,7 +1431,7 @@ h1, h2 {
     bottom: 18%;
     left: 6%;
     z-index: 10;
-    max-width: 340px;
+    max-width: min(340px, 30vw);
     animation: slideIn 1.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -1374,7 +1449,7 @@ h1, h2 {
 }
 
 .finale-headline {
-    font-size: 3.5rem;
+    font-size: min(3.5rem, 5vw);
     font-weight: 800;
     line-height: 1.05;
     text-align: inherit;
@@ -1405,6 +1480,16 @@ h1, h2 {
     line-height: 1.5;
     border-left: 2px solid rgba(255, 100, 140, 0.5);
     padding-left: 12px;
+}
+
+.finale-credit {
+    margin-top: 12px;
+    font-size: 0.95rem;
+    color: #ffd6e2;
+}
+
+.finale-credit a {
+    color: inherit;
 }
 
 .finale-music-bar {
@@ -1863,7 +1948,7 @@ h1, h2 {
     .bouquet-tag-line2 {
         font-family: 'Kalam', cursive;
         font-size: 0.82rem;
-        color: #ff4d6d;
+        color: #c9184a;
     }
 
     .finale-portrait-wrap {
@@ -1970,6 +2055,27 @@ h1, h2 {
 
     .finale-title-block {
         bottom: 23%;
+    }
+}
+
+/* Small phones: all three side by side, so nothing leaves the screen */
+@media (max-width: 400px) and (max-height: 640px) and (hover: none) {
+    #screen-3 .accept-container, #screen-4 .accept-container {
+        padding: 0 0.2rem;
+    }
+
+    .gift-options, .flower-options {
+        gap: 0;
+        flex-wrap: nowrap;
+    }
+
+    .gift-item, .flower-item {
+        padding: 0.5rem 0.2rem;
+    }
+
+    .hover-text {
+        width: 5.4rem;
+        font-size: 0.85rem;
     }
 }
 

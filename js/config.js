@@ -3,7 +3,7 @@
 // in the <head> of index.html have to be edited by hand.
 const GIFT = {
     name: 'Trisha',
-    pageTitle: 'Happy Girlfriends Day!',
+    pageTitle: 'Happy Girlfriend\'s Day!',
     tunnelLabel: 'Hold to Start 💖',
 
     // Cut-out portrait on a transparent background.
@@ -57,5 +57,8 @@ const GIFT = {
         file: 'assets/audio/song.mp3',
         title: 'Music Box for You',
         artist: 'Original'
-    }
+    },
+
+    // The "Built by Shaurya" line on the last screen. Turn it off for a gift you give away.
+    showCredit: true
 };

@@ -25,6 +25,7 @@ function startTunnel(frame, { photos, labelText, calm }, onDone) {
         renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     } catch {
         // three.js did not load, or the device has no WebGL.
+        frame.replaceChildren();
         onDone();
         return;
     }
@@ -34,7 +35,7 @@ function startTunnel(frame, { photos, labelText, calm }, onDone) {
     label.type = 'button';
     label.className = 'tunnel-label';
     label.textContent = labelText;
-    frame.append(canvas, label);
+    frame.replaceChildren(canvas, label);
 
     const world = buildTunnel(photos);
     const listeners = new AbortController();
