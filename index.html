@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Happy Girlfriends Day!</title>
+    <title>Happy Girlfriend's Day!</title>
     <meta name="description" content="An interactive Girlfriend's Day gift: a 3D photo tunnel, a love letter, a bouquet to build and a wheel of prizes.">
     <meta name="theme-color" content="#fce4ec">
     <meta property="og:type" content="website">
@@ -12,17 +12,15 @@
     <meta property="og:image" content="https://first-aug-gift.vercel.app/assets/images/og.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💝</text></svg>">
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Outfit:wght@400;600;800&family=Climate+Crisis&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css">
 
-    <!-- 3D tunnel -->
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
-    <!-- Scroll-driven kinetic text -->
-    <script defer src="https://unpkg.com/@fiddle-digital/string-tune@1.2.1/dist/index.js" integrity="sha384-OyRkGS+zl2d3M6BrMOdAR/wlgG0EMvflT1HkRisduHon5BU+xTEaJd+tlLo3lIrg" crossorigin="anonymous"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" integrity="sha384-HAH79XdRvHr6axVGh4xQWVCp14kcd32bNk4Xu0sHDHtFQ42n6BAM8ykvB47dGz6D" crossorigin="anonymous"></script>
     <script defer src="js/config.js"></script>
     <script defer src="js/tunnel.js"></script>
     <script defer src="js/script.js"></script>
+    <!-- 3D tunnel, moving letters and confetti. "async" keeps a slow one from holding up the gift. -->
+    <script async src="assets/vendor/three.min.js"></script>
+    <script async src="assets/vendor/string-tune.js"></script>
+    <script async src="assets/vendor/confetti.min.js"></script>
 </head>
 <body>
 
@@ -48,7 +46,7 @@
     <main id="app-container">
 
         <!-- 3D tunnel, filled by tunnel.js -->
-        <section id="screen-0" class="screen active" aria-label="Hold to start"></section>
+        <section id="screen-0" class="screen active" aria-label="Hold to start"><p class="tunnel-label">Opening your gift...</p></section>
 
         <!-- Hero -->
         <section id="screen-1" class="screen" aria-label="Happy Girlfriend's Day">
@@ -101,6 +99,7 @@
                 <div class="scroll-prompt-content">
                     <p>SCROLL TO ENTER HER WORLD</p>
                     <div class="arrow" aria-hidden="true">↓</div>
+                    <button type="button" id="btn-skip">or skip to the gift</button>
                 </div>
             </div>
 
@@ -142,17 +141,22 @@
                     <button type="button" class="gift-item float-up" data-gift="letter">
                         <span class="emoji mega" aria-hidden="true">💌</span>
                         <span class="hover-text">A Love Letter!</span>
+                        <span class="tick" role="img" aria-label="Opened" hidden>✓</span>
                     </button>
                     <button type="button" class="gift-item float-up" style="animation-delay: 0.2s;" data-gift="flowers">
                         <span class="emoji mega" aria-hidden="true">💐</span>
                         <span class="hover-text">Beautiful Flowers!</span>
+                        <span class="tick" role="img" aria-label="Opened" hidden>✓</span>
                     </button>
                     <button type="button" class="gift-item float-up" style="animation-delay: 0.4s;" data-gift="wheel">
                         <span class="emoji mega" aria-hidden="true">🎁</span>
                         <span class="hover-text">A Surprise Box!</span>
+                        <span class="tick" role="img" aria-label="Opened" hidden>✓</span>
                     </button>
                 </div>
+                <p id="gifts-left" role="status"></p>
             </div>
+            <button type="button" class="cute-btn primary-btn next-btn float-up" id="btn-lastly" hidden>Lastly ➡️</button>
         </section>
 
         <!-- Love letter: envelope -->
@@ -273,7 +277,7 @@
                 <button type="button" class="cute-btn dark-red-btn float-up" id="btn-spin" style="animation-delay: 0.5s;">SPIN!</button>
                 <div id="wheel-result" role="status"></div>
             </div>
-            <button type="button" class="cute-btn primary-btn next-btn float-up" id="btn-next-wheel" hidden>Lastly ➡️</button>
+            <button type="button" class="cute-btn primary-btn next-btn float-up" id="btn-next-wheel" hidden>Next ➡️</button>
         </section>
 
         <!-- The finished bouquet -->
@@ -328,6 +332,7 @@
                 <p class="finale-subtitle">always &amp; forever</p>
                 <h1 class="finale-headline">Happy<br>Girlfriend's Day<span class="finale-heart">💗</span></h1>
                 <p class="finale-tagline" id="finale-tagline">"And suddenly, all the love songs were about you."</p>
+                <p class="finale-credit" id="finale-credit" hidden>Built by Shaurya, 18 sold. <a href="https://github.com/sps-exe/3d-digital-girlfriend-gift">See the code</a></p>
             </div>
 
             <div class="finale-music-bar">

@@ -11,13 +11,20 @@ function shuffle(list) {
     return result;
 }
 
-// Confetti is a bonus: without the CDN script the site carries on.
+// Confetti is a bonus: without its script the site carries on.
 function confettiPop(options) {
     if (typeof confetti === 'function') confetti({ disableForReducedMotion: true, ...options });
 }
 
 
 // --- Personal content from config.js ---
+
+// A missing comma or quote in config.js would otherwise leave the opening screen waiting forever.
+if (typeof GIFT === 'undefined') {
+    const label = document.querySelector('.tunnel-label');
+    label.textContent = 'There is a typing mistake in js/config.js. Look for a missing comma or quote.';
+    label.style.cssText = 'white-space: normal; width: 300px; border-radius: 20px;';
+}
 
 const photos = shuffle(GIFT.photos);
 
@@ -37,6 +44,7 @@ $('finale-quote').textContent = GIFT.finale.quote;
 $('finale-tagline').textContent = GIFT.finale.tagline;
 $('song-title').textContent = GIFT.song.title;
 $('song-artist').textContent = GIFT.song.artist;
+$('finale-credit').hidden = !GIFT.showCredit;
 document.querySelectorAll('.polaroid-img').forEach((img, i) => {
     img.src = photos[i % photos.length];
 });
@@ -54,7 +62,9 @@ function later(callback, ms) {
     timers.push(setTimeout(callback, ms));
 }
 
-function show(id) {
+// Going back in the browser passes `isNew` as false, so it does not add a new step.
+function show(id, isNew = true) {
+    if (isNew) history.pushState({ screen: id }, '');
     timers.forEach(clearTimeout);
     timers = [];
     screens.forEach((screen) => {
@@ -67,16 +77,23 @@ function show(id) {
     $(id).style.pointerEvents = 'none';
     later(() => { $(id).style.pointerEvents = ''; }, 500);
     $(id).focus({ preventScroll: true });
+    if (id !== 'screen-6') audio.pause();
+    whenShown[id]?.();
 }
 
-document.querySelectorAll('.back-btn').forEach((button) => {
-    button.addEventListener('click', () => {
-        show('screen-3');
-        $('envelope-container').classList.remove('open');
-    });
+window.addEventListener('popstate', ({ state }) => {
+    // After a reload the tunnel runs again, but the old steps are still behind it. Pass over them.
+    if ($('screen-0').classList.contains('active')) {
+        if (state?.screen) history.back();
+        return;
+    }
+    // The first entry has no screen: that was the tunnel, which only runs once.
+    if (state?.screen) show(state.screen, false);
+    else show('screen-1', false);
 });
-document.querySelectorAll('.next-btn').forEach((button) => {
-    button.addEventListener('click', openFinale);
+
+document.querySelectorAll('.back-btn, .next-btn:not(#btn-lastly)').forEach((button) => {
+    button.addEventListener('click', () => show('screen-3'));
 });
 
 
@@ -96,6 +113,7 @@ function updateHero() {
     const progress = distance > 0 ? window.scrollY / distance : 0;
 
     $('scroll-prompt').style.opacity = mapRange(progress, 0.05, 0.15, 1, 0);
+    $('btn-skip').inert = progress > 0.15;
     $('hero-layer').style.opacity = mapRange(progress, 0, 0.15, 1, 0);
     $('hero-layer').style.transform = `translateY(${mapRange(progress, 0, 0.15, 0, -50)}px)`;
 
@@ -128,8 +146,12 @@ function startKineticText() {
     }
 }
 
+$('btn-skip').addEventListener('click', () => window.scrollTo({
+    top: document.documentElement.scrollHeight, behavior: calm ? 'auto' : 'smooth'
+}));
+
 function openHero() {
-    show('screen-1');
+    show('screen-1', false);
     startKineticText();
     updateHero();
     later(() => {
@@ -186,9 +208,20 @@ btnYes.addEventListener('click', () => show('screen-3'));
 
 // --- Choosing a gift ---
 
-document.querySelectorAll('.gift-item').forEach((item) => {
+const gifts = [...document.querySelectorAll('.gift-item')];
+
+// Called when a gift is really seen, not when its screen opens.
+function markOpened(name) {
+    gifts.find((item) => item.dataset.gift === name).querySelector('.tick').hidden = false;
+    const left = gifts.filter((item) => item.querySelector('.tick').hidden).length;
+    $('gifts-left').textContent = left ? `${left} more to open` : 'All opened! One last thing...';
+    $('btn-lastly').hidden = false;
+}
+
+$('btn-lastly').addEventListener('click', () => show('screen-6'));
+
+gifts.forEach((item) => {
     item.addEventListener('click', () => {
-        if (item.dataset.gift === 'wheel') resetWheel();
         show({ letter: 'screen-letter', flowers: 'screen-4', wheel: 'screen-wheel' }[item.dataset.gift]);
     });
 });
@@ -203,24 +236,27 @@ $('envelope-seal').addEventListener('click', () => {
 
 const flowers = document.querySelectorAll('.flower-item');
 const isPicked = (flower) => flower.getAttribute('aria-pressed') === 'true';
+// Files are named after the picked flowers in alphabetical order, e.g. lilly_rose.webp
+const bouquetFile = () => {
+    const names = [...flowers].filter(isPicked).map((flower) => flower.dataset.flower);
+    return names.length ? `assets/images/bouquets/${names.sort().join('_')}.webp` : '';
+};
 
 flowers.forEach((flower) => {
     flower.addEventListener('click', () => {
         flower.setAttribute('aria-pressed', !isPicked(flower));
         $('bouquet-hint').textContent = '';
+        if (bouquetFile()) new Image().src = bouquetFile();   // load it while she is still choosing
     });
 });
 
 $('btn-build-bouquet').addEventListener('click', () => {
-    const picked = [...flowers].filter(isPicked);
-    if (picked.length === 0) {
+    if (!bouquetFile()) {
         $('bouquet-hint').textContent = 'Please select at least one flower 🥺';
         return;
     }
-    // Files are named after the picked flowers in alphabetical order, e.g. lilly_rose.webp
-    const key = picked.map((flower) => flower.dataset.flower).sort().join('_');
     $('bouquet-result').removeAttribute('src');   // don't show the last bouquet while this one loads
-    $('bouquet-result').src = `assets/images/bouquets/${key}.webp`;
+    $('bouquet-result').src = bouquetFile();
     show('screen-5');
 });
 
@@ -277,6 +313,7 @@ $('btn-spin').addEventListener('click', () => {
         prize.className = 'wheel-prize-text';
         prize.textContent = `${GIFT.prizes[winner]}!`;
         wheelResult.replaceChildren('You won:', prize);
+        markOpened('wheel');
         $('btn-next-wheel').hidden = false;
         celebrate(Date.now() + 3000);
     };
@@ -351,8 +388,9 @@ function runSlideshow() {
     if (photos.length > 1) later(next, 3500);
 }
 
-function openFinale() {
-    show('screen-6');
+function runFinale() {
+    $('bokeh-container').replaceChildren();
+    $('finale-hearts').replaceChildren();
 
     const bokehColors = ['rgba(255,80,130,0.5)', 'rgba(180,50,220,0.4)', 'rgba(255,150,180,0.5)', 'rgba(140,30,90,0.5)', 'rgba(255,200,230,0.4)'];
     addParticles($('bokeh-container'), 22, 'bokeh', (bokeh) => {
@@ -382,5 +420,20 @@ $('btn-restart').addEventListener('click', () => window.location.reload());
 
 // "Play Again" reloads the page, which must begin at the top.
 history.scrollRestoration = 'manual';
+history.replaceState(null, '');
 
-startTunnel($('screen-0'), { photos: GIFT.photos, labelText: GIFT.tunnelLabel, calm }, openHero);
+// What a screen does each time it opens, also when the browser's Back button leads there.
+const whenShown = {
+    'screen-letter': () => $('envelope-container').classList.remove('open'),
+    'screen-read-letter': () => markOpened('letter'),
+    'screen-5': () => markOpened('flowers'),
+    'screen-wheel': resetWheel,
+    'screen-6': runFinale
+};
+
+// The tunnel needs three.js. If that takes longer than four seconds, the gift opens without it.
+const giveUp = performance.now() + 4000;
+(function begin() {
+    if (typeof THREE === 'undefined' && performance.now() < giveUp) return setTimeout(begin, 50);
+    startTunnel($('screen-0'), { photos: GIFT.photos, labelText: GIFT.tunnelLabel, calm }, openHero);
+})();

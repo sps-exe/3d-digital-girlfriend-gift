@@ -15,9 +15,9 @@ I sold it for Girlfriend's Day 2026. **18 people bought one, for about ₹14,000
 ## What happens
 
 1. **Hold to start.** Three seconds of holding speeds you through the tunnel.
-2. **Scroll the intro.** Huge letters stretch across the screen as you scroll.
+2. **Scroll the intro.** Huge letters stretch across the screen as you scroll. You can also skip it.
 3. **Accept the gift.** YES works. NO runs away from the cursor.
-4. **Pick a present.** A letter in an envelope, a bouquet you build yourself, or a prize wheel.
+4. **Pick a present.** A letter in an envelope, a bouquet you build yourself, or a prize wheel. Each opened one gets a tick, and you can open them all.
 5. **The finale.** A slideshow, confetti and a music box tune.
 
 | Letter | Bouquet |
@@ -33,7 +33,7 @@ It is plain HTML, CSS and JavaScript with no build step. [Three.js](https://thre
 - **An endless tunnel from 15 pieces.** When a piece passes behind the camera, it moves to the far end and gets new photos. Nothing new is created while you fly, so it stays light on phones.
 - **The same speed on every screen.** Movement follows real time, not frames, so a 144 Hz monitor is no faster than a 60 Hz phone.
 - **A wheel that never lies.** The winner is picked first, then the wheel turns to that slice. The slices, labels and result all come from one list.
-- **It never gets stuck.** If 3D is not available, the gift opens at the next screen. It also works with a keyboard and respects reduced-motion settings.
+- **No outside server can stop it.** Libraries, fonts, photos and music all come from this folder. If the 3D library takes longer than four seconds or 3D is not available, the gift opens at the next screen. It also works with a keyboard and respects reduced-motion settings.
 
 ## Make your own
 
@@ -47,7 +47,7 @@ const GIFT = {
 };
 ```
 
-The "Happy Girlfriend's Day" headings and the link preview text are in `index.html`.
+Set `showCredit` to `false` there to remove the "Built by" line from the last screen. The "Happy Girlfriend's Day" headings and the link preview text are in `index.html`.
 
 ## Run it
 
@@ -57,7 +57,7 @@ cd 3d-digital-girlfriend-gift
 npx serve
 ```
 
-Then open the address it prints. To publish it, upload the folder to any static host.
+Then open the address it prints. To publish it, upload the folder to any static host. `node --test` checks that every file is there and that nothing is loaded from another server.
 
 ## Project layout
 
@@ -68,7 +68,8 @@ js/config.js     the personal details
 js/tunnel.js     the 3D tunnel
 js/script.js     screens, envelope, bouquet, wheel and finale
 css/styles.css   all styling
-assets/          photos, bouquets and music
+assets/          photos, bouquets, music, fonts and the three libraries with their licences
+tests/           checks for missing files
 ```
 
 The person in the photos is AI-generated and the name is made up.
