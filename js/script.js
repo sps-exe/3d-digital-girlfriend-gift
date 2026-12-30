@@ -371,6 +371,7 @@ function runSlideshow() {
     const portrait = $('finale-portrait');
     let current = 0;
     portrait.src = photos[0];
+    portrait.classList.remove('fade-out'); // Back can leave it half faded
 
     const next = () => {
         current = (current + 1) % photos.length;
@@ -424,6 +425,7 @@ history.replaceState(null, '');
 
 // What a screen does each time it opens, also when the browser's Back button leads there.
 const whenShown = {
+    'screen-1': updateHero, // Back lands at the top, so the hero must be redrawn for it
     'screen-letter': () => $('envelope-container').classList.remove('open'),
     'screen-read-letter': () => markOpened('letter'),
     'screen-5': () => markOpened('flowers'),

@@ -2083,6 +2083,29 @@ h1, h2 {
 /* ── Phones on their side ── */
 
 @media (max-height: 500px) {
+    /* A phone on its side: the bouquet hint and the last words need room. */
+    #screen-4 .sticker-text {
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+    }
+
+    #screen-4 .emoji.mega {
+        font-size: 18vh;
+    }
+
+    .finale-quote-top {
+        left: auto;
+        right: 4%;
+        width: auto;
+        max-width: 44%;
+        transform: none;
+    }
+
+    .finale-quote-text {
+        font-size: 0.85rem;
+        white-space: normal;
+    }
+
     .sticker-text.animated-title {
         font-size: 1.8rem;
         margin-bottom: 0;
